@@ -1,0 +1,39 @@
+server:
+  port: ${PORT:${SERVER_PORT:8087}}     # Render entrega el puerto en la variable PORT
+
+spring:
+  application:
+    name: pedido-service
+  datasource:
+    # Cada microservicio tiene SU PROPIA base de datos: este solo conoce pedido_db
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5434}/${DB_NAME:pedido_db}?sslmode=${DB_SSL_MODE:prefer}
+    username: ${DB_USER:pedido}
+    password: ${DB_PASSWORD:pedido}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate      # el esquema lo crea Flyway, Hibernate solo lo valida
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4204}
+  producto-service:
+    url: ${PRODUCTO_SERVICE_URL:http://localhost:8086}
+    timeout-ms: ${PRODUCTO_SERVICE_TIMEOUT_MS:5000}
+
+logging:
+  file:
+    name: logs/${spring.application.name}.log
+  level:
+    root: INFO
+    cl.ipss: ${LOG_LEVEL_APP:INFO}
+
+# Health check para Render: GET /actuator/health
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
